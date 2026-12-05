@@ -21,10 +21,12 @@ let now = 0,next;
 const globals = {};
 const el = i => doc.getElementById(i);
 el("power").value = "45";
-vm.runInNewContext(source,{
+const context=vm.createContext({
   document:doc, performance:{now:()=>now},requestAnimationFrame:f=>{next=f},
   addEventListener:(n,f)=>{globals[n]=f},HTMLInputElement:class {},
 });
+vm.runInContext(readFileSync(path.join(__dirname,"control.js"),"utf8"),context);
+vm.runInContext(source,context);
 const frame = (ms=16) => {now+=ms; next(now)};
 const key = (e,code,repeat=false)=>globals[e]({code,repeat,preventDefault(){}});
 const check = (id,v)=>assert.equal(el(id).textContent,v);
@@ -43,4 +45,19 @@ key("keydown","Space");frame();check("safe","急停已锁定");key("keydown","Ke
 const up=controls[0];up.handlers.pointerdown({button:0,currentTarget:up,pointerId:47,preventDefault(){}});frame();check("motion","前进");up.handlers.pointercancel({pointerId:47});frame();check("motion","已停止");
 key("keydown","KeyW");frame();globals.blur();frame();check("motion","已停止");
 el("reset").onclick();frame();check("rx","320");check("ry","173");check("trip","0.0 m");
-console.log("PASS: actual inline script, motion and speed, watchdog exactly 500 simulated ms, reconnect without auto-resumption, emergency lockout, pointer cancel, blur, reset");
+const X=context.MumuControl;
+const direct=X.createController();
+assert.equal(direct.update(0,"up",0.7).power,0.7);
+direct.toggleLink(0);
+assert.equal(direct.update(499,"right",0.1).direction,"up");
+assert.equal(direct.update(499,"right",0.1).power,0.7);
+assert.equal(direct.update(500,"right",0.1).direction,"stop");
+direct.toggleLink(500);
+assert.equal(direct.update(501,undefined,0.7).direction,"stop");
+assert.equal(direct.update(502,"left",NaN).direction,"stop");
+assert.equal(direct.update(503,"left",20).power,1);
+direct.toggleEmergency();
+assert.equal(direct.update(504,"left",0.7).direction,"stop");
+direct.toggleEmergency();
+assert.equal(direct.update(505,undefined,0.7).direction,"stop");
+console.log("PASS: UI and controller; 500 ms watchdog, frozen command while disconnected, no resumption, emergency lock, pointer cancel, blur, reset");

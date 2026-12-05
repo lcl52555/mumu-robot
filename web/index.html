@@ -14,6 +14,7 @@
 <p class="hint">长按方向键或使用 WASD / 方向键。松开即停，空格急停。</p>
 </section><details class="note"><summary>怎么验收断线保护？</summary><p>前进时按「模拟断线」，小车保持最后一次动作，模拟心跳超时（500 毫秒）后停车。重新连接不会自动续跑，需要重新按下方向键。此实验仅在浏览器中运行，不连接任何实体小车。</p></details></div>
 </div></main><footer class="foot"><small>mumu · V0.0 软件原型</small><small>浏览器本地仿真 · 仅用于学习</small></footer></div>
+<script src="control.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -21,22 +22,24 @@ const world=$("world"),ctx=world.getContext("2d");
 const keys={KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right"};
 const labels={up:"前进",down:"后退",left:"左转",right:"右转",stop:"已停止"};
 const resetPose=()=>({x:320,y:172.5,a:-Math.PI/2,trip:0,trail:[]});
-let bot=resetPose(),state="ready",locked=false,held=new Map(),last="stop",lostAt=0,prev=performance.now(),commands="stop",motion="stop";
+const controller=MumuControl.createController();
+let bot=resetPose(),held=new Map(),prev=performance.now(),motion="stop";
 const put=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
 function release(){held.clear()}
-function reset(){release();bot=resetPose();last="stop"}
-function eStop(){release();last="stop";locked=!locked}
-function link(){if(state==="ready"){last=motion;lostAt=performance.now();state="pending"}else{state="ready";last="stop"}release()}
-function touchStart(ev,d){if(ev.button!==0)return;ev.preventDefault();if(state!=="ready"||locked)return; ev.currentTarget.setPointerCapture(ev.pointerId);held.set(ev.pointerId,d)}
-document.querySelectorAll("[data-dir]").forEach(btn=>{btn.addEventListener("pointerdown",e=>touchStart(e,btn.dataset.dir)); ["pointerup","pointercancel","lostpointercapture"].forEach(k=>btn.addEventListener(k,e=>held.delete(e.pointerId)));btn.addEventListener("keydown",e=>{if(e.code==="Enter"){e.preventDefault();if(!e.repeat&&state==="ready"&&!locked)held.set("enter",btn.dataset.dir)}});btn.addEventListener("keyup",e=>{if(e.code==="Enter")held.delete("enter")})});
-addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();if(!e.repeat)eStop();return}const d=keys[e.code];if(d){e.preventDefault();if(!e.repeat&&state==="ready"&&!locked)held.set(e.code,d)}});
+function reset(){release();controller.stop();bot=resetPose()}
+function eStop(){release();controller.toggleEmergency()}
+function link(){controller.toggleLink(performance.now());release()}
+function touchStart(ev,d){if(ev.button!==0)return;ev.preventDefault();if(controller.state!=="ready"||controller.locked)return; ev.currentTarget.setPointerCapture(ev.pointerId);held.set(ev.pointerId,d)}
+document.querySelectorAll("[data-dir]").forEach(btn=>{btn.addEventListener("pointerdown",e=>touchStart(e,btn.dataset.dir)); ["pointerup","pointercancel","lostpointercapture"].forEach(k=>btn.addEventListener(k,e=>held.delete(e.pointerId)));btn.addEventListener("keydown",e=>{if(e.code==="Enter"){e.preventDefault();if(!e.repeat&&controller.state==="ready"&&!controller.locked)held.set("enter",btn.dataset.dir)}});btn.addEventListener("keyup",e=>{if(e.code==="Enter")held.delete("enter")})});
+addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();if(!e.repeat)eStop();return}const d=keys[e.code];if(d){e.preventDefault();if(!e.repeat&&controller.state==="ready"&&!controller.locked)held.set(e.code,d)}});
 addEventListener("keyup",e=>held.delete(e.code));
-addEventListener("blur",()=>{release();last="stop"});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){release();last="stop"}});
+addEventListener("blur",()=>{release();controller.stop()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){release();controller.stop()}});
 $("stop").onclick=eStop;$("disconnect").onclick=link;$("reset").onclick=reset;
 $("power").oninput=()=>put("speed",$("power").value+"%");
 const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)};
 function draw(){
+const {locked,state}=controller;
 ctx.fillStyle="#102a24";ctx.fillRect(0,0,640,345);
 ctx.strokeStyle="#275043";ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<=640;x+=22){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,345)}for(let y=0;y<=345;y+=22){ctx.moveTo(0,y+.5);ctx.lineTo(640,y+.5)}ctx.stroke();
 ctx.strokeStyle="#64947d";ctx.setLineDash([4,6]);ctx.strokeRect(16,16,608,313);ctx.setLineDash([]);
@@ -47,10 +50,9 @@ ctx.fillStyle=locked?"#ffac96":state==="ready"?"#c0ef94":"#ffd18f";ctx.beginPath
 }
 function tick(t){
 const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;
-if(state==="pending"&&t-lostAt>=500){state="offline";last="stop"}
-commands=locked?"stop":state==="ready"?[...held.values()].at(-1)||"stop":state==="pending"?last:"stop";
-const power=Number($("power").value)/100;
-motion=power>0?commands:"stop";
+const intent=controller.update(t,[...held.values()].at(-1),Number($("power").value)/100);
+const {locked,state}=controller, {power}=intent;
+motion=intent.direction;
 if(motion==="left")bot.a-=dt*power*3.7;if(motion==="right")bot.a+=dt*power*3.7;
 if(motion==="up"||motion==="down"){
 const k=(motion==="up"?1:-1)*dt*power*140;
