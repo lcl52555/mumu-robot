@@ -22,7 +22,7 @@ const world=$("world"),ctx=world.getContext("2d");
 const keys={KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right"};
 const labels={up:"前进",down:"后退",left:"左转",right:"右转",stop:"已停止"};
 const resetPose=()=>({x:320,y:172.5,a:-Math.PI/2,trip:0,trail:[]});
-const controller=MumuControl.createController();
+const controller=MumuControl.createController({ now: performance.now() });
 let bot=resetPose(),held=new Map(),prev=performance.now(),motion="stop";
 const put=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
 function release(){held.clear()}

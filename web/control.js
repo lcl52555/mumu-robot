@@ -13,11 +13,11 @@
   // The receiver uses local monotonic time; packets carry no trusted timestamp.
   function createReceiver() {
     let session = null, lastSeq = 0, lastAccepted = null, expired = false, current = STOP;
-    function openSession(id) {
+    function openSession(id, now = null) {
       if (!Number.isSafeInteger(id) || id < 1 || (session !== null && id <= session)) return false;
       session = id;
       lastSeq = 0;
-      lastAccepted = null;
+      lastAccepted = now;
       expired = false;
       current = STOP;
       return true;
@@ -48,17 +48,16 @@
     return { openSession, receive, sample, stop() { current = STOP; }, get expired() { return expired; } };
   }
 
-  function createController() {
-    const receiver = createReceiver();
+  function createController({ receiver = createReceiver(), now = 0 } = {}) {
     let state = "ready", locked = false, lostAt = 0, session = 1, seq = 0;
-    receiver.openSession(session);
+    receiver.openSession(session, now);
     function stop() { receiver.stop(); }
     function toggleEmergency() { stop(); locked = !locked; }
     function toggleLink(now) {
       if (state === "ready") { lostAt = now; state = "pending"; }
       else {
         session += 1; seq = 0;
-        receiver.openSession(session);
+        receiver.openSession(session, now);
         state = "ready";
       }
     }

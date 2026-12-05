@@ -58,6 +58,9 @@ public:
         return Result::Accepted;
     }
 
+    // Trusted local stop without renewing or reopening the session.
+    void halt() { motion_ = {}; }
+
     void disconnect() {
         if (state_ != State::EmergencyStop) close(State::Idle);
     }

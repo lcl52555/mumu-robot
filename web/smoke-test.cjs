@@ -26,6 +26,14 @@ const context=vm.createContext({
   addEventListener:(n,f)=>{globals[n]=f},HTMLInputElement:class {},
 });
 vm.runInContext(readFileSync(path.join(__dirname,"control.js"),"utf8"),context);
+const original = context.MumuControl;
+const trace = process.env.MUMU_TRACE_FILE ? [] : null;
+if (trace) {
+  const { traceReceiver } = require("../tests/safety-trace.cjs");
+  context.MumuControl = { ...original, createController: (options) =>
+    original.createController({ ...options, receiver: traceReceiver(original.createReceiver(), trace) })
+  };
+}
 vm.runInContext(source,context);
 const frame = (ms=16) => {now+=ms; next(now)};
 const key = (e,code,repeat=false)=>globals[e]({code,repeat,preventDefault(){}});
@@ -45,7 +53,8 @@ key("keydown","Space");frame();check("safe","急停已锁定");key("keydown","Ke
 const up=controls[0];up.handlers.pointerdown({button:0,currentTarget:up,pointerId:47,preventDefault(){}});frame();check("motion","前进");up.handlers.pointercancel({pointerId:47});frame();check("motion","已停止");
 key("keydown","KeyW");frame();globals.blur();frame();check("motion","已停止");
 el("reset").onclick();frame();check("rx","320");check("ry","173");check("trip","0.0 m");
-const X=context.MumuControl;
+if (trace) require("node:fs").writeFileSync(process.env.MUMU_TRACE_FILE, trace.join("\n") + "\n");
+const X = original;
 const direct=X.createController();
 assert.equal(direct.update(0,"up",0.7).power,0.7);
 direct.toggleLink(0);
