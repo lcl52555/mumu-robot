@@ -10,3 +10,5 @@ private-data/
 recordings/
 faces/
 *.log
+/safety_gate_test
+/safety_gate_test.exe
