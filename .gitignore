@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+.pio/
+.DS_Store
+Thumbs.db
+private-data/
+recordings/
+faces/
+*.log

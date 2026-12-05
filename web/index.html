@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#eff2e9"><title>mumu 操控实验室</title><style>
+:root{font-family:Inter,"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#142a22;background:#eef2e9;font-synthesis:none;--ink:#142a22;--light:#f9faf5;--edge:#dce5d9;--muted:#526b60;--green:#c0ef94;--deep:#102a24}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid #529e58;outline-offset:3px}.shell{max-width:1160px;margin:auto;padding:0 25px 35px}header{height:75px;border-bottom:1px solid #d7e1d6;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;letter-spacing:-.055em;font-weight:900;display:flex;align-items:center;gap:9px}.logo{background:var(--ink);color:var(--green);width:33px;height:33px;border-radius:11px;display:grid;place-items:center;font-family:monospace;font-size:19px}.mono{font:600 10px/1.35 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}.tag{border:1px solid #cbd8ca;border-radius:20px;padding:7px 11px;color:#365d45}.intro{padding:33px 0 24px}.kicker{color:#327748;display:flex;align-items:center;gap:8px}.kicker::before{content:"";width:16px;height:2px;background:#327748}h1{font-size:clamp(33px,6vw,59px);letter-spacing:-.06em;line-height:1.07;margin:8px 0 8px}p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:15px;align-items:start}.flow{display:grid;gap:12px}.arena{overflow:hidden;background:var(--deep);border-radius:18px;color:#e2f4e8;box-shadow:0 5px 22px #153b2714}.arena-top,.arena-bottom{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;gap:8px}.arena-top{border-bottom:1px solid #ffffff1c}.arena-top strong{font-size:14px}.arena-bottom{border-top:1px solid #ffffff1c;color:#accfbb}.dot{display:inline-block;width:8px;height:8px;border-radius:100%;margin-right:6px;background:#b7ef93}.dot.off{background:#ffbd98}.dot.warning{background:#ffc96f}canvas{display:block;width:100%;height:auto;aspect-ratio:640/345}.status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat,.card,.note{background:var(--light);border:1px solid var(--edge);border-radius:15px}.stat{padding:12px}.stat .mono{color:var(--muted);font-size:9px;display:block}.stat strong{display:block;margin-top:6px;font-size:14px}.card{padding:16px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel-title h2{font-size:18px;margin:0}.panel-title .mono{color:var(--muted)}.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,225px);margin:0 auto 14px}.key{min-height:47px;border:1px solid #d5e0d4;border-radius:10px;background:#ecf1e9;font-weight:800;font-size:22px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none}.key small{font-size:8px;display:block;color:#476353;margin-top:2px}.key.pressed,.key:active{background:var(--green);border-color:#78b96d}.key.stop{background:#ffe8e0;border-color:#f1cec4;color:#8d3c34;font-size:13px}.key.stop.pressed{background:#f8baa9}.speed{border-top:1px solid var(--edge);padding-top:12px}.speed label,.actions-head{font-size:13px;font-weight:800}.speed-output{float:right;font-weight:800;font-variant-numeric:tabular-nums}.speed input{width:100%;accent-color:#3c7853;min-height:28px;margin:0}.btn{border-radius:9px;border:1px solid #cfddcc;background:#eef4eb;padding:8px;font-size:12px;font-weight:800;min-height:40px}.btn:hover{background:#e0eddd}.btn.secondary{background:transparent}.buttons{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-top:9px}.hint{margin-top:8px;font-size:11px;color:var(--muted)}.note{padding:13px}.note summary{font-size:13px;font-weight:800;cursor:pointer}.note p{margin-top:7px;font-size:12px}.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;color:#476357;margin-top:17px}.foot small{font-size:12px}
+@media(max-width:730px){.shell{padding:0 12px 18px}header{height:51px}.brand{font-size:20px}.logo{width:28px;height:28px}.intro{padding:15px 0 12px}.intro h1{margin:5px 0}.dashboard{grid-template-columns:1fr;gap:8px}.flow{gap:7px}.arena-top,.arena-bottom{padding:8px 12px}canvas{max-height:230px}.stat{padding:7px 9px}.stat strong{margin-top:3px;font-size:12px}.card{padding:11px}.panel-title{margin-bottom:7px}.key{min-height:43px}.pad{margin-bottom:8px}.speed{padding-top:7px}.hint{margin-top:4px}.note{padding:9px 11px}.foot{margin-top:11px}.intro p{font-size:12px}}
+</style></head><body><div class="shell">
+<header><div class="brand"><span class="logo" aria-hidden="true">••</span>mumu<span>.</span></div><span class="tag mono">prototype / v0.0</span></header>
+<main><section class="intro"><div class="kicker mono">MOTION LAB · 01</div><h1>mumu 操控实验室</h1><p>不用接硬件，先试开一台虚拟的双轮小车。</p></section>
+<div class="dashboard"><div class="flow"><section class="arena" aria-label="小车模拟场地"><div class="arena-top"><strong>模拟场地</strong><span class="mono"><i class="dot" id="dot"></i><span id="link">已连接</span></span></div><canvas id="world" width="640" height="345" aria-label="小车位置和轨迹的实时画面"></canvas><div class="arena-bottom mono"><span>SIMULATOR · 沙盒</span><span>X <b id="rx">320</b>　Y <b id="ry">173</b></span></div></section>
+<div class="status"><div class="stat"><span class="mono">Motion / 运动</span><strong id="motion" role="status">已停止</strong></div><div class="stat"><span class="mono">Safety / 安全</span><strong id="safe" role="status">保护待命</strong></div><div class="stat"><span class="mono">Distance / 里程</span><strong id="trip">0.0 m</strong></div></div></div>
+<div class="flow"><section class="card" aria-label="控制台"><div class="panel-title"><h2>控制台</h2><span class="mono">MANUAL</span></div>
+<div class="pad"><span></span><button class="key" data-dir="up" aria-label="前进">↑<small>W</small></button><span></span><button class="key" data-dir="left" aria-label="左转">←<small>A</small></button><button class="key stop" id="stop" aria-label="紧急停车" aria-pressed="false">急停</button><button class="key" data-dir="right" aria-label="右转">→<small>D</small></button><span></span><button class="key" data-dir="down" aria-label="后退">↓<small>S</small></button></div>
+<div class="speed"><label for="power">目标速度</label><output class="speed-output" for="power" id="speed">45%</output><input id="power" type="range" min="0" max="100" value="45"></div>
+<div class="buttons"><button id="disconnect" class="btn">模拟断线</button><button id="reset" class="btn secondary">重置场地</button></div>
+<p class="hint">长按方向键或使用 WASD / 方向键。松开即停，空格急停。</p>
+</section><details class="note"><summary>怎么验收断线保护？</summary><p>前进时按「模拟断线」，小车保持最后一次动作，模拟心跳超时（500 毫秒）后停车。重新连接不会自动续跑，需要重新按下方向键。此实验仅在浏览器中运行，不连接任何实体小车。</p></details></div>
+</div></main><footer class="foot"><small>mumu · V0.0 软件原型</small><small>浏览器本地仿真 · 仅用于学习</small></footer></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const world=$("world"),ctx=world.getContext("2d");
+const keys={KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right"};
+const labels={up:"前进",down:"后退",left:"左转",right:"右转",stop:"已停止"};
+const resetPose=()=>({x:320,y:172.5,a:-Math.PI/2,trip:0,trail:[]});
+let bot=resetPose(),state="ready",locked=false,held=new Map(),last="stop",lostAt=0,prev=performance.now(),commands="stop",motion="stop";
+const put=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
+function release(){held.clear()}
+function reset(){release();bot=resetPose();last="stop"}
+function eStop(){release();last="stop";locked=!locked}
+function link(){if(state==="ready"){last=motion;lostAt=performance.now();state="pending"}else{state="ready";last="stop"}release()}
+function touchStart(ev,d){if(ev.button!==0)return;ev.preventDefault();if(state!=="ready"||locked)return; ev.currentTarget.setPointerCapture(ev.pointerId);held.set(ev.pointerId,d)}
+document.querySelectorAll("[data-dir]").forEach(btn=>{btn.addEventListener("pointerdown",e=>touchStart(e,btn.dataset.dir)); ["pointerup","pointercancel","lostpointercapture"].forEach(k=>btn.addEventListener(k,e=>held.delete(e.pointerId)));btn.addEventListener("keydown",e=>{if(e.code==="Enter"){e.preventDefault();if(!e.repeat&&state==="ready"&&!locked)held.set("enter",btn.dataset.dir)}});btn.addEventListener("keyup",e=>{if(e.code==="Enter")held.delete("enter")})});
+addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();if(!e.repeat)eStop();return}const d=keys[e.code];if(d){e.preventDefault();if(!e.repeat&&state==="ready"&&!locked)held.set(e.code,d)}});
+addEventListener("keyup",e=>held.delete(e.code));
+addEventListener("blur",()=>{release();last="stop"});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){release();last="stop"}});
+$("stop").onclick=eStop;$("disconnect").onclick=link;$("reset").onclick=reset;
+$("power").oninput=()=>put("speed",$("power").value+"%");
+const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)};
+function draw(){
+ctx.fillStyle="#102a24";ctx.fillRect(0,0,640,345);
+ctx.strokeStyle="#275043";ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<=640;x+=22){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,345)}for(let y=0;y<=345;y+=22){ctx.moveTo(0,y+.5);ctx.lineTo(640,y+.5)}ctx.stroke();
+ctx.strokeStyle="#64947d";ctx.setLineDash([4,6]);ctx.strokeRect(16,16,608,313);ctx.setLineDash([]);
+ctx.fillStyle="#a0c4af";ctx.font="10px monospace";ctx.fillText("01 / INDOOR TEST PAD",28,36);ctx.fillText("SIM ONLY",557,316);
+if(bot.trail.length){ctx.strokeStyle="#94c791";ctx.lineWidth=1.6;ctx.beginPath();for(const [i,[x,y]] of bot.trail.entries()){i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineTo(bot.x,bot.y);ctx.stroke()}
+ctx.save();ctx.translate(bot.x,bot.y);circle(0,0,24);ctx.fillStyle="#a5e28428";ctx.fill();ctx.rotate(bot.a);ctx.fillStyle="#102018";ctx.fillRect(-10,-17,21,6);ctx.fillRect(-10,11,21,6);
+ctx.fillStyle=locked?"#ffac96":state==="ready"?"#c0ef94":"#ffd18f";ctx.beginPath();ctx.roundRect(-15,-11,30,22,6);ctx.fill();ctx.fillStyle="#1c4028";ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(2,-4);ctx.lineTo(2,4);ctx.fill();ctx.restore();
+}
+function tick(t){
+const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;
+if(state==="pending"&&t-lostAt>=500){state="offline";last="stop"}
+commands=locked?"stop":state==="ready"?[...held.values()].at(-1)||"stop":state==="pending"?last:"stop";
+const power=Number($("power").value)/100;
+motion=power>0?commands:"stop";
+if(motion==="left")bot.a-=dt*power*3.7;if(motion==="right")bot.a+=dt*power*3.7;
+if(motion==="up"||motion==="down"){
+const k=(motion==="up"?1:-1)*dt*power*140;
+const x=Math.max(34,Math.min(606,bot.x+Math.cos(bot.a)*k)),y=Math.max(34,Math.min(311,bot.y+Math.sin(bot.a)*k));
+bot.trip+=Math.hypot(x-bot.x,y-bot.y)/50;
+if(!bot.trail.length||Math.hypot(x-bot.trail.at(-1)[0],y-bot.trail.at(-1)[1])>6){bot.trail.push([x,y]);if(bot.trail.length>165)bot.trail.shift()}
+bot.x=x;bot.y=y;
+}
+put("motion",labels[motion]);put("safe",locked?"急停已锁定":state==="pending"?"等待心跳超时":state==="offline"?"超时已停车":"保护待命");put("link",state==="ready"?"已连接":state==="pending"?"心跳中断":"已断线");$("dot").className="dot"+(state==="ready"?"":state==="pending"?" warning":" off");put("disconnect",state==="ready"?"模拟断线":"重新连接");put("stop",locked?"解除急停":"急停");$("stop").setAttribute("aria-label",locked?"解除急停":"紧急停车");$("stop").setAttribute("aria-pressed",String(locked));$("stop").classList.toggle("pressed",locked);document.querySelectorAll("[data-dir]").forEach(btn=>btn.classList.toggle("pressed",motion===btn.dataset.dir));put("trip",bot.trip.toFixed(1)+" m");put("rx",String(Math.round(bot.x)));put("ry",String(Math.round(bot.y)));draw();requestAnimationFrame(tick);
+}requestAnimationFrame(tick);
+</script></body></html>
