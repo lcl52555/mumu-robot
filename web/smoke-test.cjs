@@ -61,3 +61,33 @@ assert.equal(direct.update(504,"left",0.7).direction,"stop");
 direct.toggleEmergency();
 assert.equal(direct.update(505,undefined,0.7).direction,"stop");
 console.log("PASS: UI and controller; 500 ms watchdog, frozen command while disconnected, no resumption, emergency lock, pointer cancel, blur, reset");
+
+const rx=X.createReceiver();
+const packet=(session,seq,direction="up",power=.6)=>({session,seq,direction,power});
+assert.equal(rx.sample(0).direction,"stop");
+assert.equal(rx.receive(packet(1,1),0),false);
+assert.equal(rx.openSession(1),true);
+assert.equal(rx.receive(packet(1,2),10),true);
+assert.equal(rx.receive(packet(1,2,"left"),100),false); // duplicate
+assert.equal(rx.receive(packet(1,1,"right"),150),false); // out-of-order
+assert.equal(rx.receive(packet(2,3),200),false); // wrong session
+assert.equal(rx.receive(packet(1,3,"teleport"),250),false);
+assert.equal(rx.receive(packet(1,3,"down",1.2),300),false);
+assert.equal(rx.receive(packet(1,3,"up",NaN),400),false);
+assert.equal(rx.receive(packet(1,3),9),false); // time rollback
+assert.equal(rx.sample(509).direction,"up");
+assert.equal(rx.receive(packet(1,3),510),false); // endpoint deadline before accept
+assert.equal(rx.sample(510).direction,"stop");
+assert.equal(rx.receive(packet(1,4),600),false); // late packet cannot restart an expired session
+assert.equal(rx.openSession(1),false);
+assert.equal(rx.openSession(2),true);
+assert.equal(rx.sample(601).direction,"stop");
+assert.equal(rx.receive(packet(1,99),602),false); // previous session even with higher seq
+assert.equal(rx.receive(packet(2,1,"left",.8),603),true);
+assert.equal(rx.receive(packet(2,2,"stop",0),604),true);
+assert.equal(rx.sample(604).direction,"stop");
+const paused=X.createController();
+assert.equal(paused.update(0,"up",.5).direction,"up");
+assert.equal(paused.update(500,"up",.5).direction,"stop");
+assert.equal(paused.state,"offline");
+console.log("PASS: receiver rejects duplicate, out-of-order, malformed and old-session packets; invalid traffic cannot extend timeout.");
