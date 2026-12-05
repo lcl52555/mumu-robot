@@ -12,3 +12,5 @@ faces/
 *.log
 /safety_gate_test
 /safety_gate_test.exe
+/board_check_host
+/board_check_host.exe
