@@ -41,4 +41,4 @@ python -m http.server 8000 --directory web
 
 ### 想读懂这一步
 
-`web/index.html` 收集触控或键盘操作，`web/control.js` 判断是否允许移动，再输出 `{direction, power}`。`power` 为 0 到 1 的比例。掉线模拟在 500 ms 内仅保留最后已送达的指令，超时归零；C++ 停车逻辑原型在 `firmware/board_check/safety_gate.h`；尚未接入 ESP32 计时、真实无线传输或电机。
+`web/index.html` 收集触控或键盘操作，`web/control.js` 判断是否允许移动，再输出 `{direction, power}`。`power` 为 0 到 1 的比例。掉线模拟在 500 ms 内仅保留最后已送达的指令，超时归零；C++ 停车逻辑原型在 `firmware/board_check/safety_gate.h`。ESP32-S3 自检程序已接入 `millis()` 并通过目标编译，尚未在实板上验证；未接入真实无线传输或电机。
