@@ -54,6 +54,19 @@ const up=controls[0];up.handlers.pointerdown({button:0,currentTarget:up,pointerI
 key("keydown","KeyW");frame();globals.blur();frame();check("motion","已停止");
 el("reset").onclick();frame();check("rx","320");check("ry","173");check("trip","0.0 m");
 if (trace) require("node:fs").writeFileSync(process.env.MUMU_TRACE_FILE, trace.join("\n") + "\n");
+if (!trace) {
+  const pressEnter = () => up.handlers.keydown({code:"Enter",repeat:false,preventDefault(){}});
+  pressEnter();frame();check("motion","前进");
+  up.handlers.keyup({code:"Enter"});frame();check("motion","已停止");
+  pressEnter();frame();check("motion","前进");
+  up.handlers.blur?.();frame();
+  assert.equal(el("motion").textContent,"已停止","focused direction button stops when focus leaves");
+  up.handlers.keydown({code:"Enter",repeat:true,preventDefault(){}});frame();check("motion","已停止");
+  pressEnter();frame();check("motion","前进");
+  key("keyup","Enter");frame();
+  assert.equal(el("motion").textContent,"已停止","window Enter release clears the button's hold");
+  el("reset").onclick();frame();
+}
 const X = original;
 const direct=X.createController();
 assert.equal(direct.update(0,"up",0.7).power,0.7);
@@ -69,7 +82,7 @@ direct.toggleEmergency();
 assert.equal(direct.update(504,"left",0.7).direction,"stop");
 direct.toggleEmergency();
 assert.equal(direct.update(505,undefined,0.7).direction,"stop");
-console.log("PASS: UI and controller; 500 ms watchdog, frozen command while disconnected, no resumption, emergency lock, pointer cancel, blur, reset");
+console.log("PASS: UI and controller; 500 ms watchdog, frozen command while disconnected, no resumption, emergency lock, pointer cancel, blur, Enter release, reset");
 
 const rx=X.createReceiver();
 const packet=(session,seq,direction="up",power=.6)=>({session,seq,direction,power});
