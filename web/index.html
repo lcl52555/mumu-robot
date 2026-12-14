@@ -11,7 +11,7 @@
 <div class="pad"><span></span><button class="key" data-dir="up" aria-label="前进">↑<small>W</small></button><span></span><button class="key" data-dir="left" aria-label="左转">←<small>A</small></button><button class="key stop" id="stop" aria-label="紧急停车" aria-pressed="false">急停</button><button class="key" data-dir="right" aria-label="右转">→<small>D</small></button><span></span><button class="key" data-dir="down" aria-label="后退">↓<small>S</small></button></div>
 <div class="speed"><label for="power">目标速度</label><output class="speed-output" for="power" id="speed">45%</output><input id="power" type="range" min="0" max="100" value="45"></div>
 <div class="buttons"><button id="disconnect" class="btn">模拟断线</button><button id="reset" class="btn secondary">重置场地</button></div>
-<p class="hint">长按方向键或使用 WASD / 方向键。松开即停，空格急停。</p>
+<p class="hint">W/S 前后，A/D 转向，可同时按（也支持方向键和双指触控）。松开对应方向即停止该动作，空格急停。</p>
 </section><details class="note"><summary>怎么验收断线保护？</summary><p>前进时按「模拟断线」，小车保持最后一次动作，模拟心跳超时（500 毫秒）后停车。重新连接不会自动续跑，需要重新按下方向键。此实验仅在浏览器中运行，不连接任何实体小车。</p></details></div>
 </div></main><footer class="foot"><small>mumu · V0.0 软件原型</small><small>浏览器本地仿真 · 仅用于学习</small></footer></div>
 <script src="control.js"></script>
@@ -23,7 +23,14 @@ const keys={KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",KeyA:"left",Arro
 const labels={up:"前进",down:"后退",left:"左转",right:"右转",stop:"已停止"};
 const resetPose=()=>({x:320,y:172.5,a:-Math.PI/2,trip:0,trail:[]});
 const controller=MumuControl.createController({ now: performance.now() });
-let bot=resetPose(),held=new Map(),prev=performance.now(),motion="stop";
+let bot=resetPose(),held=new Map(),prev=performance.now(),motion="stop",steer=null;
+const isDrive = d => d==="up" || d==="down";
+function axes(){
+  let drive=null, turn=null;
+  // Most recently pressed direction wins within an axis, not across axes.
+  for(const d of held.values()) { if(isDrive(d)) drive=d; else turn=d; }
+  return { drive, turn };
+}
 const put=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
 function release(){held.clear()}
 function reset(){release();controller.stop();bot=resetPose()}
@@ -50,17 +57,24 @@ ctx.fillStyle=locked?"#ffac96":state==="ready"?"#c0ef94":"#ffd18f";ctx.beginPath
 }
 function tick(t){
 const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;
-const intent=controller.update(t,[...held.values()].at(-1),Number($("power").value)/100);
+const {drive,turn}=axes();
+const intent=controller.update(t,drive??turn,Number($("power").value)/100);
 const {locked,state}=controller, {power}=intent;
 motion=intent.direction;
-if(motion==="left")bot.a-=dt*power*3.7;if(motion==="right")bot.a+=dt*power*3.7;
-if(motion==="up"||motion==="down"){
+// Steering is local to the virtual car; while disconnected keep the last
+// applied steering only while the receiver still permits that motion.
+if(!isDrive(motion)) steer=null;
+else if(state==="ready") steer=turn;
+const yaw=steer??motion;
+const angularScale=isDrive(motion)?0.55:1;
+if(yaw==="left")bot.a-=dt*power*3.7*angularScale;if(yaw==="right")bot.a+=dt*power*3.7*angularScale;
+if(isDrive(motion)){
 const k=(motion==="up"?1:-1)*dt*power*140;
 const x=Math.max(34,Math.min(606,bot.x+Math.cos(bot.a)*k)),y=Math.max(34,Math.min(311,bot.y+Math.sin(bot.a)*k));
 bot.trip+=Math.hypot(x-bot.x,y-bot.y)/50;
 if(!bot.trail.length||Math.hypot(x-bot.trail.at(-1)[0],y-bot.trail.at(-1)[1])>6){bot.trail.push([x,y]);if(bot.trail.length>165)bot.trail.shift()}
 bot.x=x;bot.y=y;
 }
-put("motion",labels[motion]);put("safe",locked?"急停已锁定":state==="pending"?"等待心跳超时":state==="offline"?"超时已停车":"保护待命");put("link",state==="ready"?"已连接":state==="pending"?"心跳中断":"已断线");$("dot").className="dot"+(state==="ready"?"":state==="pending"?" warning":" off");put("disconnect",state==="ready"?"模拟断线":"重新连接");put("stop",locked?"解除急停":"急停");$("stop").setAttribute("aria-label",locked?"解除急停":"紧急停车");$("stop").setAttribute("aria-pressed",String(locked));$("stop").classList.toggle("pressed",locked);document.querySelectorAll("[data-dir]").forEach(btn=>btn.classList.toggle("pressed",motion===btn.dataset.dir));put("trip",bot.trip.toFixed(1)+" m");put("rx",String(Math.round(bot.x)));put("ry",String(Math.round(bot.y)));draw();requestAnimationFrame(tick);
+put("motion",steer?labels[motion]+"并"+labels[steer]:labels[motion]);put("safe",locked?"急停已锁定":state==="pending"?"等待心跳超时":state==="offline"?"超时已停车":"保护待命");put("link",state==="ready"?"已连接":state==="pending"?"心跳中断":"已断线");$("dot").className="dot"+(state==="ready"?"":state==="pending"?" warning":" off");put("disconnect",state==="ready"?"模拟断线":"重新连接");put("stop",locked?"解除急停":"急停");$("stop").setAttribute("aria-label",locked?"解除急停":"紧急停车");$("stop").setAttribute("aria-pressed",String(locked));$("stop").classList.toggle("pressed",locked);document.querySelectorAll("[data-dir]").forEach(btn=>btn.classList.toggle("pressed",(motion===btn.dataset.dir||steer===btn.dataset.dir)));put("trip",bot.trip.toFixed(1)+" m");put("rx",String(Math.round(bot.x)));put("ry",String(Math.round(bot.y)));draw();requestAnimationFrame(tick);
 }requestAnimationFrame(tick);
 </script></body></html>
