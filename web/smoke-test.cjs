@@ -66,6 +66,35 @@ if (!trace) {
   key("keyup","Enter");frame();
   assert.equal(el("motion").textContent,"已停止","window Enter release clears the button's hold");
   el("reset").onclick();frame();
+  for(const [drive,turn,moving,turning,combined,sign,first] of [
+    ["KeyW","KeyA","前进","左转","前进并左转",-1,"drive"],
+    ["ArrowUp","ArrowRight","前进","右转","前进并右转",-1,"turn"],
+    ["KeyS","KeyA","后退","左转","后退并左转",1,"drive"],
+    ["ArrowDown","ArrowRight","后退","右转","后退并右转",1,"turn"],
+  ]){
+    const y=+el("ry").textContent;
+    key("keydown",first==="drive"?drive:turn);key("keydown",first==="drive"?turn:drive);
+    for(let i=0;i<16;i++)frame();
+    check("motion",combined);
+    assert(sign*(+el("ry").textContent-y)>5,"combined input must translate");
+    assert.notEqual(+el("rx").textContent,320,"combined input must turn");
+    key("keyup",turn);frame();check("motion",moving);
+    key("keydown",turn);key("keyup",drive);frame();check("motion",turning);
+    key("keyup",turn);frame();check("motion","已停止");
+    el("reset").onclick();frame();
+  }
+  const right=controls[3];
+  const press=(control,pointerId)=>control.handlers.pointerdown({button:0,currentTarget:control,pointerId,preventDefault(){}});
+  press(up,47);press(right,48);frame();check("motion","前进并右转");
+  right.handlers.pointercancel({pointerId:48});frame();check("motion","前进");
+  up.handlers.lostpointercapture({pointerId:47});frame();check("motion","已停止");
+  key("keydown","KeyW");key("keydown","KeyA");frame();check("motion","前进并左转");
+  el("disconnect").onclick();frame(499);check("motion","前进并左转");frame(1);check("motion","已停止");
+  el("disconnect").onclick();key("keydown","KeyW",true);key("keydown","KeyA",true);
+  frame();check("motion","已停止");key("keyup","KeyW");key("keyup","KeyA");
+  key("keydown","KeyS");key("keydown","KeyD");frame();check("motion","后退并右转");
+  key("keydown","Space");frame();check("motion","已停止");check("safe","急停已锁定");
+  key("keyup","KeyS");key("keyup","KeyD");el("stop").onclick();frame();check("motion","已停止");
 }
 const X = original;
 const direct=X.createController();
