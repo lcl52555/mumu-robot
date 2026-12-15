@@ -95,6 +95,16 @@ if (!trace) {
   key("keydown","KeyS");key("keydown","KeyD");frame();check("motion","后退并右转");
   key("keydown","Space");frame();check("motion","已停止");check("safe","急停已锁定");
   key("keyup","KeyS");key("keyup","KeyD");el("stop").onclick();frame();check("motion","已停止");
+  const slider=vm.runInContext("new HTMLInputElement()",context);
+  let prevented=false;
+  const sliderKey=(code,repeat=false)=>{prevented=false;globals.keydown({code,repeat,target:slider,preventDefault(){prevented=true}})};
+  sliderKey("ArrowRight");frame();check("motion","已停止");assert.equal(prevented,false);
+  key("keydown","KeyW");key("keydown","KeyA");frame();check("motion","前进并左转");
+  sliderKey("Space");frame();assert.equal(prevented,true);check("motion","已停止");check("safe","急停已锁定");
+  sliderKey("Space",true);frame();check("safe","急停已锁定");
+  el("stop").onclick();key("keydown","KeyW",true);key("keydown","KeyA",true);frame();check("motion","已停止");
+  key("keyup","KeyW");key("keyup","KeyA");
+
 }
 const X = original;
 const direct=X.createController();
