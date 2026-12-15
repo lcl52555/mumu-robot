@@ -38,7 +38,7 @@ function eStop(){release();controller.toggleEmergency()}
 function link(){controller.toggleLink(performance.now());release()}
 function touchStart(ev,d){if(ev.button!==0)return;ev.preventDefault();if(controller.state!=="ready"||controller.locked)return; ev.currentTarget.setPointerCapture(ev.pointerId);held.set(ev.pointerId,d)}
 document.querySelectorAll("[data-dir]").forEach(btn=>{btn.addEventListener("pointerdown",e=>touchStart(e,btn.dataset.dir)); ["pointerup","pointercancel","lostpointercapture"].forEach(k=>btn.addEventListener(k,e=>held.delete(e.pointerId)));btn.addEventListener("keydown",e=>{if(e.code==="Enter"){e.preventDefault();if(!e.repeat&&controller.state==="ready"&&!controller.locked)held.set("enter",btn.dataset.dir)}});btn.addEventListener("keyup",e=>{if(e.code==="Enter")held.delete("enter")});btn.addEventListener("blur",()=>held.delete("enter"))});
-addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement)return;if(e.code==="Space"){e.preventDefault();if(!e.repeat)eStop();return}const d=keys[e.code];if(d){e.preventDefault();if(!e.repeat&&controller.state==="ready"&&!controller.locked)held.set(e.code,d)}});
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();if(!e.repeat)eStop();return}if(e.target instanceof HTMLInputElement)return;const d=keys[e.code];if(d){e.preventDefault();if(!e.repeat&&controller.state==="ready"&&!controller.locked)held.set(e.code,d)}});
 addEventListener("keyup",e=>held.delete(e.code==="Enter"?"enter":e.code));
 addEventListener("blur",()=>{release();controller.stop()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){release();controller.stop()}});
