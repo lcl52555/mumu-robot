@@ -105,6 +105,23 @@ if (!trace) {
   el("stop").onclick();key("keydown","KeyW",true);key("keydown","KeyA",true);frame();check("motion","已停止");
   key("keyup","KeyW");key("keyup","KeyA");
 
+  // Hiding the tab clears held keys without changing the target slider.
+  el("power").value="70";el("power").oninput();
+  key("keydown","KeyW");key("keydown","KeyA");frame();check("motion","前进并左转");
+  doc.hidden=true;doc.handlers.visibilitychange();
+  doc.hidden=false;doc.handlers.visibilitychange();
+  key("keydown","KeyW",true);key("keydown","KeyA",true);frame();
+  check("motion","已停止");check("speed","70%");check("link","已连接");
+  key("keyup","KeyW");key("keyup","KeyA");
+  key("keydown","KeyW");frame();check("motion","前进");
+  doc.hidden=true;doc.handlers.visibilitychange();
+  doc.hidden=false;doc.handlers.visibilitychange();
+  frame(650);check("motion","已停止");check("safe","超时已停车");
+  el("disconnect").onclick();frame();
+  check("motion","已停止");check("link","已连接");check("speed","70%");
+  key("keyup","KeyW");
+  console.log("PASS: visibility change clears held keys; reconnect stays stopped and target slider is unchanged.");
+
 }
 const X = original;
 const direct=X.createController();
