@@ -6,12 +6,12 @@
 <header><div class="brand"><span class="logo" aria-hidden="true">••</span>mumu<span>.</span></div><span class="tag mono">prototype / v0.0</span></header>
 <main><section class="intro"><div class="kicker mono">MOTION LAB · 01</div><h1>mumu 操控实验室</h1><p>不用接硬件，先试开一台虚拟的双轮小车。</p></section>
 <div class="dashboard"><div class="flow"><section class="arena" aria-label="小车模拟场地"><div class="arena-top"><strong>模拟场地</strong><span class="mono"><i class="dot" id="dot"></i><span id="link">已连接</span></span></div><canvas id="world" width="640" height="345" aria-label="小车位置和轨迹的实时画面"></canvas><div class="arena-bottom mono"><span>SIMULATOR · 沙盒</span><span>X <b id="rx">320</b>　Y <b id="ry">173</b></span></div></section>
-<div class="status"><div class="stat"><span class="mono">Motion / 运动</span><strong id="motion" role="status">已停止</strong></div><div class="stat"><span class="mono">Safety / 安全</span><strong id="safe" role="status">保护待命</strong></div><div class="stat"><span class="mono">Distance / 里程</span><strong id="trip">0.0 m</strong></div></div></div>
+<div class="status"><div class="stat"><span class="mono">Motion / 模拟指令</span><strong id="motion" role="status">已停止</strong></div><div class="stat"><span class="mono">Safety / 安全</span><strong id="safe" role="status">保护待命</strong></div><div class="stat"><span class="mono">Distance / 仿真里程</span><strong id="trip">0.0 m</strong></div></div></div>
 <div class="flow"><section class="card" aria-label="控制台"><div class="panel-title"><h2>控制台</h2><span class="mono">MANUAL</span></div>
 <div class="pad"><span></span><button class="key" data-dir="up" aria-label="前进">↑<small>W</small></button><span></span><button class="key" data-dir="left" aria-label="左转">←<small>A</small></button><button class="key stop" id="stop" aria-label="紧急停车" aria-pressed="false">急停</button><button class="key" data-dir="right" aria-label="右转">→<small>D</small></button><span></span><button class="key" data-dir="down" aria-label="后退">↓<small>S</small></button></div>
 <div class="speed"><label for="power">目标速度</label><output class="speed-output" for="power" id="speed">45%</output><input id="power" type="range" min="0" max="100" value="45"></div>
 <div class="buttons"><button id="disconnect" class="btn">模拟断线</button><button id="reset" class="btn secondary">重置场地</button></div>
-<p class="hint">W/S 前后，A/D 转向，可同时按（也支持方向键和双指触控）。松开对应方向即停止该动作，空格急停。</p>
+<p class="hint">W/S 前后，A/D 转向，可同时按（也支持方向键和双指触控）。松开对应方向即停止该动作，空格急停。速度设为 0% 后，重新调高也需重新按方向。</p>
 </section><details class="note"><summary>怎么验收断线保护？</summary><p>前进时按「模拟断线」，小车保持最后一次动作，模拟心跳超时（500 毫秒）后停车。重新连接不会自动续跑，需要重新按下方向键。此实验仅在浏览器中运行，不连接任何实体小车。</p></details></div>
 </div></main><footer class="foot"><small>mumu · V0.0 软件原型</small><small>浏览器本地仿真 · 仅用于学习</small></footer></div>
 <script src="control.js"></script>
@@ -43,7 +43,14 @@ addEventListener("keyup",e=>held.delete(e.code==="Enter"?"enter":e.code));
 addEventListener("blur",()=>{release();controller.stop()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){release();controller.stop()}});
 $("stop").onclick=eStop;$("disconnect").onclick=link;$("reset").onclick=reset;
-$("power").oninput=()=>put("speed",$("power").value+"%");
+let previousPower=Number($("power").value);
+$("power").oninput=()=>{
+  const power=Number($("power").value);
+  // Clear holds on both sides of zero; a speed-only change must not start motion.
+  if((previousPower===0)!==(power===0))release();
+  previousPower=power;
+  put("speed",power+"%");
+};
 const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)};
 function draw(){
 const {locked,state}=controller;
