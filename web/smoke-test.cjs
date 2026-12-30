@@ -122,6 +122,39 @@ if (!trace) {
   key("keyup","KeyW");
   console.log("PASS: visibility change clears held keys; reconnect stays stopped and target slider is unchanged.");
 
+  // Zero cancels old direction holds, including those entered at zero.
+  const setPower=value=>{el("power").value=String(value);el("power").oninput();frame()};
+  setPower(45);key("keydown","KeyW");frame();check("motion","前进");
+  setPower(35);check("motion","前进");check("speed","35%");
+  setPower(0);check("motion","已停止");
+  setPower(45);key("keydown","KeyW",true);frame();check("motion","已停止");
+  key("keyup","KeyW");key("keydown","KeyW");frame();check("motion","前进");
+  key("keyup","KeyW");frame();
+  setPower(0);key("keydown","KeyW");frame();check("motion","已停止");
+  setPower(45);key("keydown","KeyW",true);frame();check("motion","已停止");
+  key("keyup","KeyW");key("keydown","KeyW");frame();check("motion","前进");
+  key("keyup","KeyW");frame();
+  press(up,47);press(right,48);frame();check("motion","前进并右转");
+  setPower(0);check("motion","已停止");setPower(45);check("motion","已停止");
+  up.handlers.pointerup({pointerId:47});right.handlers.pointerup({pointerId:48});
+  press(up,49);press(right,50);frame();check("motion","前进并右转");
+  up.handlers.pointerup({pointerId:49});right.handlers.pointerup({pointerId:50});frame();check("motion","已停止");
+  console.log("PASS: crossing zero clears old keyboard/touch input; positive adjustment preserves motion.");
+
+  // The watchdog starts with the last accepted command, not the disconnect click.
+  key("keydown","KeyW");key("keydown","KeyA");frame();check("motion","前进并左转");
+  now+=48;el("disconnect").onclick();
+  frame(451);check("motion","前进并左转");check("safe","等待心跳超时");
+  frame(1);check("motion","已停止");check("safe","超时已停车");
+  el("disconnect").onclick();frame();key("keyup","KeyW");key("keyup","KeyA");
+  key("keydown","KeyW");key("keydown","KeyA");frame();check("motion","前进并左转");
+  now+=48;el("disconnect").onclick();frame(15);check("motion","前进并左转");
+  el("disconnect").onclick();key("keydown","KeyW",true);key("keydown","KeyA",true);
+  frame();check("motion","已停止");check("link","已连接");
+  key("keyup","KeyW");key("keyup","KeyA");key("keydown","KeyW");frame();check("motion","前进");
+  key("keyup","KeyW");frame();check("motion","已停止");
+  console.log("PASS: deadline follows last accepted command; early reconnect needs fresh input.");
+
 }
 const X = original;
 const direct=X.createController();
